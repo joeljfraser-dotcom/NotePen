@@ -443,6 +443,19 @@ def not_found():
     return page("/404", "Page not found", "This page isn't here.", "", main)
 
 
+def open_page():
+    """Where a link in an exported action lands: it hands over to the app (static/open.js)."""
+    main = '''<section class="not-found"><div class="wrap">
+<h1>Opening your notes</h1>
+<p id="open-note">Your browser may ask whether to open MyPowerfulNotes. Say yes, and the app shows the page this link points to once your notes are unlocked.</p>
+<p><a class="button primary" id="open-link" href="/">Open in MyPowerfulNotes</a></p>
+<p>Nothing happens? The app needs to be installed on this device, and the notebook has to be on it. The link holds no words from your notes, only which page to show, and that part of the address never leaves your browser.</p>
+<script src="/open.js"></script>
+</div></section>'''
+    html = page("/open", "Open in the app", "Opens a page of your notes in the MyPowerfulNotes app.", "", main)
+    return html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">', 1)
+
+
 # =================================================================================================================
 # Assets
 # =================================================================================================================
@@ -634,11 +647,12 @@ def main():
         shutil.rmtree(DIST)
     os.makedirs(os.path.join(DIST, "fonts"))
     pages = {"index.html": home(), "privacy.html": privacy(), "terms.html": terms(), "support.html": support(),
-             "licences.html": licences(), "404.html": not_found(), "try.html": try_page()}
+             "licences.html": licences(), "404.html": not_found(), "try.html": try_page(), "open.html": open_page()}
     for name, html in pages.items():
         open(os.path.join(DIST, name), "w").write(html)
     shutil.copy(os.path.join(HERE, "static", "style.css"), DIST)
     shutil.copy(os.path.join(HERE, "static", "try.js"), DIST)
+    shutil.copy(os.path.join(HERE, "static", "open.js"), DIST)
     shutil.copy(os.path.join(HERE, "static", "fonts", "OFL.txt"), os.path.join(DIST, "fonts"))
     fonts(os.path.join(DIST, "fonts"))
     icons(DIST)
